@@ -1,11 +1,11 @@
 import tkinter as tk
-from logic import check_login, create_student, save_student
+from logic import  create_student, search_student, save_student, check_login
 from gui import create_window as create_login_window
 
 def create_window():
 
-    def clicked():
-        text = username.get() + " - " + password.get()
+    def show_page(home):
+        text = username_entry.get() + " - " + password_entry.get()
         print(text)
 
     # Function to switch between pages
@@ -14,32 +14,44 @@ def create_window():
 
     # Function to handle adding a student
     def add_student():
-        student_name = student_name.get().strip()
-        student_id = student_id.get().strip()
-
-        student = create_student(student_name, student_id)
+        student = create_student(student_id.get(), student_name.get())
         save_student(student)
 
         student_id.delete(0, tk.END)
         student_name.delete(0, tk.END)
         
-        print(f"Adding student: {student['name']} with ID: {student['id']}")
+        print(f"Adding: {student['id']} - {student['name']}")
 
     def search_student():
         student_name = student_name.get().strip()
         student_id = student_id.get().strip()
+        search_student(student_name, student_id)
+ 
+        print(f"Searching for student number: {student_id} with name: {student_name}")
 
-        print(f"Searching for student: {student_name} with ID: {student_id}")
 
 
-    def logged_in():
-        username = username.get().strip()
-        password = password.get().strip()
+    def correct_login():
+    # Get username and password from the entry fields
+        username = username_entry.get().strip()
+        password = password_entry.get().strip()
 
-        if check_login(username, password):
+        check = check_login(username, password)
+        
+
+        if check:
+            feedback.config(text="")
             show_page(dashboard)
         else:
-            print("Invalid username or password")
+            feedback.config(text="Invalid username or password.", fg="red")
+        
+    def logout():
+        username_entry.delete(0, tk.END)
+        password_entry.delete(0, tk.END)
+        feedback.config(text="")
+        show_page(login)
+    
+
 
 
     # Create the main window
@@ -50,22 +62,25 @@ def create_window():
     window.columnconfigure(0, weight=1)
 
     #login page  
-    login = tk.Frame(window, bg="black")
+    login = tk.Frame(window, pady=30, bg="black")
     login.grid(row=0, column=0, sticky="nsew")
+  
  
-    tk.Label(login, text='Login', font=("Helvetica", 20), bg="black", fg="white").grid(row=0, column=1, pady=20)
+    tk.Label(login, text='Login', font=("Helvetica", 20), bg="black", fg="white").grid(row=0, column=1, pady=20, padx=170)
 
-    tk.Label(login, text="Username:", bg="black", fg="white").grid(row=1, column=0)
-    username = tk.Entry(login)
-    username.grid(row=1, column=1, pady=20)
+    tk.Label(login, text="Username:", bg="black", fg="white").grid(row=1, column=0, padx=20)
+    username_entry = tk.Entry(login)
+    username_entry.grid(row=1, column=1, padx=90)
 
     tk.Label(login, text="Password:", bg="black", fg="white").grid(row=2, column=0)
-    password = tk.Entry(login, show="*")
-    password.grid(row=2, column=1,)
+    password_entry = tk.Entry(login, show="*")
+    password_entry.grid(row=2, column=1, padx=90)
 
-    tk.Checkbutton(login, text="Remember Me", bg="black", fg="white").grid(row=3, column=1,)
 
-    tk.Button(login, text="Login", command=logged_in).grid(row=4, column=1,)
+    tk.Button(login, text="Log in", command=correct_login).grid(row=4, column=1,)
+
+    feedback = tk.Label(login, text="", bg="black", fg="red")
+    feedback.grid(row=5, column=1, pady=10)
 
 
 
@@ -79,6 +94,7 @@ def create_window():
     #navigation bar - with buttons to switch between pages
     navigation = tk.Frame(dashboard, bg="black")
     navigation.grid(row=0, column=0, sticky="wns")
+    tk.Button(navigation, text="Logout", command=logout).grid(row=3, column=0, sticky="ew", pady=6)
     tk.Button(navigation, text="Home", command=lambda: show_page(home)).grid(row=0, column=0, sticky="ew", pady=6)
     tk.Button(navigation, text="Add Students", command=lambda: show_page(add_students)).grid(row=1, column=0, sticky="ew", pady=6)
     tk.Button(navigation, text="Search Students", command=lambda: show_page(search_students)).grid(row=2, column=0, sticky="ew", pady=6)
@@ -108,11 +124,7 @@ def create_window():
     student_name = tk.Entry(add_students)
     student_name.grid(row=2, column=2, pady=10)
 
-    def add_student():
-        student = create_student(student_id.get(), student_name.get())
-        save_student(student)
-        student_id.delete(0, tk.END)
-        student_name.delete(0, tk.END)
+   
 
     tk.Button(add_students, text="Add Student", command=add_student).grid(row=5, column=2, pady=15)
     
@@ -129,8 +141,9 @@ def create_window():
     tk.Label(search_students, text="Student Name:", bg="blue", fg="white").grid(row=2, column=0, pady=10)
     search_name = tk.Entry(search_students)
     search_name.grid(row=2, column=2, pady=10)
-    
-    tk.Button(search_students, text="Search Student", command=lambda: print(search_id.get() + " " + search_name.get())).grid(row=5, column=2, pady=15)
+   
+
+    tk.Button(search_students, text="Search Student", command=search_student).grid(row=5, column=2, pady=15)
 
 
     

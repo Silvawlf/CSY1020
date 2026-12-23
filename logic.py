@@ -10,6 +10,14 @@ def create_student(student_name, student_id):
     }
     return student
 
+def search_student(student_name, student_id):
+    '''Search for a student record in the CSV file by name and ID.'''
+    with open('students.csv', 'r') as f:
+        reader = csv.reader(f)
+        for row in reader:
+            if row[0] == student_name and row[1] == student_id:
+                return {"name": row[0], "id": row[1]}
+    return None
 
 def save_student(student):
     '''Save a student record to a CSV file.'''
